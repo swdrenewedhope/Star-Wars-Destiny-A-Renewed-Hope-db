@@ -25,14 +25,13 @@ class BuilderController extends Controller
         $deck->setAffiliation($affiliation); $deck->setFormat($em->getRepository('AppBundle:Format')->findByCode('INF'));
         $deck->setName($name); $deck->setProblem('incorrect_size'); $deck->setUser($this->getUser());
         $deck->setTags(join(' ', array_unique([$request->request->get('affiliation')])));
-        $em->persist($deck); $em->flush();
-        return $this->redirect($this->get('router')->generate('deck_edit', ['deck_id' => $deck->getId()]));}
+        $em->persist($deck); $em->flush(); return $this->redirect($this->get('router')->generate('deck_edit', ['deck_id' => $deck->getId()]));}
 
     public function fileimportAction (Request $request)
 {
     $uploadedFile = $request->files->get('upfile'); $em = $this->getDoctrine()->getManager();
-    if (!isset($uploadedFile)) { return new Response('No file provided.', 400, array('Refresh' => '3; url=/decks')); }
-    $filename = $uploadedFile->getPathname(); $fileContent = file_get_contents($filename);
+	if (!isset($uploadedFile)) { $this->get('session')->getFlashBag()->add('warning', 'No file was provided!'); return $this->redirect($this->get('router')->generate('decks_list')); }    
+	$filename = $uploadedFile->getPathname(); $fileContent = file_get_contents($filename);
     $content = []; $affiliation_code = ''; $description = ''; $name = '';
     foreach (preg_split("/\r\n|\n|\r/", $fileContent) as $line) { $line = trim($line); if ($line === '') continue;
 		if (!$name) { $name = $line; } if (!$affiliation_code) { if (preg_match('/^(hero|villain)$/i', $line, $m)) {
@@ -43,8 +42,7 @@ class BuilderController extends Controller
              $set = $em->getRepository('AppBundle:Set')->findOneBy(['name' => $setName]);
             if ($set) { $card = $em->getRepository('AppBundle:Card')->findOneBy(['set' => $set,
                      'position' => $cardNum]);
-                if ($card) {
-					$content[$card->getCode()]['quantity'] += $quantity;
+                if ($card) { $content[$card->getCode()]['quantity'] += $quantity;
 					if ($content[$card->getCode()]['quantity'] > $card->getDeckLimit()) { $content[$card->getCode()]['quantity'] = $card->getDeckLimit() + 1; }
 					if ($card->getHasDie()) { $content[$card->getCode()]['dice'] = $content[$card->getCode()]['quantity']; }}}}}
     $properties = [
@@ -98,11 +96,10 @@ class BuilderController extends Controller
             $source_deck = $deck; }
 
 		$affiliation_code = $em->getRepository('AppBundle:Affiliation')->findOneBy(['code' => $request->get('affiliation_code')]);
-		if(!$affiliation_code) { return new Response('Unknown affiliation code.', 422, array('Refresh' => '3; url=/decks')); }
+		if(!$affiliation_code) { $this->get('session')->getFlashBag()->add('error', 'Unknown affiliation code.'); return $this->redirect($this->get('router')->generate('decks_list')); }
         $format_code = $em->getRepository('AppBundle:Format')->findOneBy(['code' => $request->get('format_code')]);
         $cancel_edits = (bool) $request->get('cancel_edits'); if($cancel_edits || !count((array) json_decode($request->get('content'), true)))
 		{ if($deck) $this->get('decks')->revertDeck($deck); return $this->redirect($this->generateUrl('decks_list'));}
-
         $is_copy = (bool) $request->get('copy'); if($is_copy || !$id) { $deck = new Deck(); }
         $name = $request->get('name'); $decklist_id = $request->get('decklist_id');
         $description = trim($request->get('description')); $tags = $request->get('tags');
@@ -113,9 +110,7 @@ class BuilderController extends Controller
     {
         $deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($request->get('deck_id'));
 		if (!$deck) return $this->redirect($this->generateUrl('decks_list'));
-        if ($this->getUser()->getId() != $deck->getUser()->getId()) {
-        	return $this->render('AppBundle:Default:error.html.twig',
-        			array('error' => 'That deck you seek. See it you shall not.'), new Response('', 403));}
+        if ($this->getUser()->getId() != $deck->getUser()->getId()) { return new Response('', 403); }
         foreach ($deck->getChildren() as $decklist) { $decklist->setParent(null); }
         $this->getDoctrine()->getManager()->remove($deck); $this->getDoctrine()->getManager()->flush();
         $this->get('session')->getFlashBag()->set('notice', "Deck deleted.");
