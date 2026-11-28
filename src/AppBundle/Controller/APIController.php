@@ -132,7 +132,7 @@ class APIController extends Controller
 	
 	public function saveDeckAction($id, Request $request)
 	{
-		$data = json_decode($request->getContent(), true); if (!is_array($data)) { return new JsonResponse(['error: invalid_request', 'error_description: Request body must be a JSON object.'], 400); }
+		$data = json_decode($request->getContent(), true); if (!is_array($data)) { return new JsonResponse(['error' => 'invalid_request', 'error_description' => 'Request body must be a JSON object.'], 400); }
 		$user = $this->get('fos_user.user_manager')->findUserByUsername($this->getUser()); $request->request->replace($data);
 		$deck = $id ? $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id): (new Deck())-> setUser($user); if (!$deck) { return new Response('', 404); }
 		if($deck->getUser()->getId() !== $user->getId()) { return new Response('', 403); }
@@ -140,13 +140,13 @@ class APIController extends Controller
 		$format = $this->getDoctrine()->getManager()->getRepository('AppBundle:Format')->findOneBy(['code' => $request->get('format_code') ?: ($deck->getFormat() ? $deck->getFormat()->getCode() : null)]);
 		$slots = (array) $request->get('slots'); $name = $request->get('name') ?: $deck->getName() ?: 'New Deck'; $tags = $request->get('tags') ?: $deck->getTags();
 		$decklist_id = $request->get('decklist_id') ?: $deck->getParent(); $description = trim($request->get('description')) ?: $deck->getDescriptionMd(); 
-		if (!$affiliation) { return new JsonResponse(['error: invalid_request', 'error_description: affiliation_code is invalid.'], 400); } 
-		if (!$format) { return new JsonResponse(['error: invalid_request', 'error_description: format_code is invalid.'], 400); }
-		if (!count($slots)) { return new JsonResponse(['error: invalid_request', 'error_description: slots must not be empty.'], 400); }
+		if (!$affiliation) { return new JsonResponse(['error' => 'invalid_request', 'error_description' => 'affiliation_code is invalid.'], 400); } 
+		if (!$format) { return new JsonResponse(['error' => 'invalid_request', 'error_description' => 'format_code is invalid.'], 400); }
+		if (!count($slots)) { return new JsonResponse(['error' => 'invalid_request', 'error_description' => 'slots must not be empty.'], 400); }
 		foreach($slots as $card_code => $qty) { if(!is_array($qty) || !is_integer($qty['quantity'] ?? null) || !is_integer($qty['dice'] ?? 0))
-			{ return new JsonResponse(['error: invalid_request', "error_description: Slot $card_code: quantity and dice (when used) must be an integer"], 400);}}
+			{ return new JsonResponse(['error' => 'invalid_request', 'error_description' => "Slot $card_code: quantity and dice (when used) must be an integer"], 400);}}
 		$known = array_map(function ($card) { return $card->getCode(); }, $this->getDoctrine()->getRepository('AppBundle:Card')->findBy(['code' => array_map('strval', array_keys($slots))]));
-		$unknown = array_diff(array_map('strval', array_keys($slots)), $known); if ($unknown) { return new JsonResponse(['error: invalid_request', 'error_description: unknown card code: '.implode(', ', $unknown).'.'], 400); }
+		$unknown = array_diff(array_map('strval', array_keys($slots)), $known); if ($unknown) { return new JsonResponse(['error' => 'invalid_request', 'error_description' => 'unknown card code: '.implode(', ', $unknown).'.'], 400); }
 		$this->getDoctrine()->getManager()->persist($deck); $this->get('decks')->saveDeck($this->getUser(), $deck, $decklist_id, $name, $affiliation, $format, $description, $tags, $slots, null);
 		$this->getDoctrine()->getManager()->flush(); return new JsonResponse(['id' => $deck->getId()]);}
 
@@ -163,7 +163,7 @@ class APIController extends Controller
 		if ($this->getUser()->getId() !== $deck->getUser()->getId()) { return new Response('', 403); } 
 		$query = $this->getDoctrine()->getManager()->createQuery("SELECT COUNT(d) FROM AppBundle:Decklist d WHERE d.dateCreation>:date AND d.user=:user");
         $query->setParameter('date', $yesterday); $query->setParameter('user', $deck->getUser()); $decklistsSinceYesterday = $query->getSingleScalarResult();
-        if($decklistsSinceYesterday >= 3 && $deck->getUser()->getDonation() <= 0) { return new JsonResponse(['error: rate_limited', 'error_description: Free users can publish a maximum of 3 decklists per 24h.'], 429);}
+        if($decklistsSinceYesterday >= 3 && $deck->getUser()->getDonation() <= 0) { return new JsonResponse(['error' => 'rate_limited', 'error_description' => 'Free users can publish a maximum of 3 decklists per 24h.'], 429);}
         try { $decklist = $this->get('decklist_factory')->createDecklistFromDeck($deck, $deck->getName(), $deck->getDescriptionMd()); }
-        catch(\Exception $e) { return new JsonResponse(['error: unprocessable', 'error_description: ' => $e->getMessage()], 422); } $this->getDoctrine()->getManager()->persist($decklist); 
+        catch(\Exception $e) { return new JsonResponse(['error' => 'unprocessable', 'error_description' => $e->getMessage()], 422); } $this->getDoctrine()->getManager()->persist($decklist); 
 		$this->getDoctrine()->getManager()->flush(); return new JsonResponse(['id' => $decklist->getId()]);}}
