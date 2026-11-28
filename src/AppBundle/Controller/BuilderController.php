@@ -107,29 +107,15 @@ class BuilderController extends Controller
         $em->flush(); return $this->redirect($this->generateUrl('decks_list'));}
 
     public function deleteAction (Request $request)
-    {
-        $deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($request->get('deck_id'));
-		if (!$deck) return $this->redirect($this->generateUrl('decks_list'));
-        if ($this->getUser()->getId() != $deck->getUser()->getId()) { return new Response('', 403); }
-        foreach ($deck->getChildren() as $decklist) { $decklist->setParent(null); }
-        $this->getDoctrine()->getManager()->remove($deck); $this->getDoctrine()->getManager()->flush();
-        $this->get('session')->getFlashBag()->set('notice', "Deck deleted.");
+    { $deckCounter = 0;
+		foreach(explode('-', $request->get('ids')) as $deck_id){
+			$deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($deck_id);
+			if (!$deck) { continue; } if ($this->getUser()->getId() != $deck->getUser()->getId()) { continue; }
+			foreach ($deck->getChildren() as $publishedDeck) {$publishedDeck->setParent(null); }
+			$this->getDoctrine()->getManager()->remove($deck); $deckCounter+=1;
+		} $this->getDoctrine()->getManager()->flush(); if ($deckCounter) 
+		{ $this->get('session')->getFlashBag()->set('notice', 'Deck'. ($deckCounter > 1 ? 's ' : ' ') . 'deleted.'); }
         return $this->redirect($this->generateUrl('decks_list'));}
-
-    public function deleteListAction (Request $request)
-    {
-        $em = $this->getDoctrine()->getManager();
-        $list_id = explode('-', $request->get('ids'));
-        foreach($list_id as $id)
-        { $deck = $em->getRepository('AppBundle:Deck')->find($id);
-            if(!$deck) continue;
-            if ($this->getUser()->getId() != $deck->getUser()->getId()) continue;
-            foreach ($deck->getChildren() as $decklist) { $decklist->setParent(null); }
-            $em->remove($deck);
-        } $em->flush();
-        $this->get('session')->getFlashBag()->set('notice', "Decks deleted.");
-        return $this->redirect($this->generateUrl('decks_list'));
-    }
 
     public function editAction ($deck_id)
     {

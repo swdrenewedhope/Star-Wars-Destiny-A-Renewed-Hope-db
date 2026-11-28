@@ -1,5 +1,4 @@
-<!-- Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+<div class="modal fade text-center" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
 	<div class="modal-dialog">
 		<div class="modal-content">
 			<div class="modal-header">
@@ -10,19 +9,18 @@
 				<div class="row">
 					<div class="col-md-12">
 						<form action="{{ path('deck_delete') }}" method="POST" enctype="application/x-www-form-urlencoded" id="delete-deck-form">
-							<input type="hidden" name="deck_id" id="delete-deck-id" value="">
+							<input type="hidden" name="ids" id="delete-deck-id" value="">
 							<p>
 								{{ 'decks.modals.delete.question' | trans({'%name%': '<b id="delete-deck-name"></b>'}) | raw }}
 							</p>
-							<div class="pull-right">
+							<div class="">
 								<button type="submit" class="btn btn-danger">{{ 'decks.modals.delete.confirm' | trans}}</button>
 								<button type="button" class="btn btn-default" onclick="$('#deleteModal').modal('hide')">{{ 'forms.cancel' | trans}}</button>
 							</div>
 						</form>
-					</div><!-- /#modal-info -->
-				</div><!-- /.row -->
-			</div><!-- /.modal-body -->
-		</div><!-- /.modal-content -->
-	</div><!-- /.modal-dialog -->
-</div><!-- /.modal -->
-<!-- Modal -->
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
