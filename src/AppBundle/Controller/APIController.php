@@ -132,7 +132,7 @@ class APIController extends Controller
 	
 	public function saveDeckAction($id, Request $request)
 	{
-		$data = json_decode($request->getContent(), true); if (!is_array($data)) { return new JsonResponse(['error:', 'invalid_request', 'error_description: Request body must be a JSON object.'], 400); }
+		$data = json_decode($request->getContent(), true); if (!is_array($data)) { return new JsonResponse(['error: invalid_request', 'error_description: Request body must be a JSON object.'], 400); }
 		$user = $this->get('fos_user.user_manager')->findUserByUsername($this->getUser()); $request->request->replace($data);
 		$deck = $id ? $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id): (new Deck())-> setUser($user); if (!$deck) { return new Response('', 404); }
 		if($deck->getUser()->getId() !== $user->getId()) { return new Response('', 403); }
@@ -163,7 +163,7 @@ class APIController extends Controller
 		if ($this->getUser()->getId() !== $deck->getUser()->getId()) { return new Response('', 403); } 
 		$query = $this->getDoctrine()->getManager()->createQuery("SELECT COUNT(d) FROM AppBundle:Decklist d WHERE d.dateCreation>:date AND d.user=:user");
         $query->setParameter('date', $yesterday); $query->setParameter('user', $deck->getUser()); $decklistsSinceYesterday = $query->getSingleScalarResult();
-        if($decklistsSinceYesterday >= 3 && $deck->getUser()->getDonation() <= 0) { return new JsonResponse(['error' => 'rate_limited', 'error_description' => 'Free users can publish a maximum of 3 decklists per 24h.'], 429);}
+        if($decklistsSinceYesterday >= 3 && $deck->getUser()->getDonation() <= 0) { return new JsonResponse(['error: rate_limited', 'error_description: Free users can publish a maximum of 3 decklists per 24h.'], 429);}
         try { $decklist = $this->get('decklist_factory')->createDecklistFromDeck($deck, $deck->getName(), $deck->getDescriptionMd()); }
         catch(\Exception $e) { return new JsonResponse(['error: unprocessable', 'error_description: ' => $e->getMessage()], 422); } $this->getDoctrine()->getManager()->persist($decklist); 
 		$this->getDoctrine()->getManager()->flush(); return new JsonResponse(['id' => $decklist->getId()]);}}
