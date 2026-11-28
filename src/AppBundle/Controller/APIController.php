@@ -2,16 +2,13 @@
 namespace AppBundle\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Response;
-use AppBundle\Entity\Decklist;
 use Symfony\Component\HttpFoundation\Request;
 use Doctrine\Common\Collections\Criteria;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use AppBundle\Entity\Deck;
 use Symfony\Component\HttpFoundation\JsonResponse;
-
 class APIController extends Controller
-{
-    function showDocsAction () { return $this->render('AppBundle:API:API.html.twig', [], new Response()); }
+{ function showDocsAction () { return $this->render('AppBundle:API:API.html.twig', [], new Response()); }
 
 	public function listFormatsAction(Request $request)
 	{
@@ -25,7 +22,7 @@ class APIController extends Controller
 
 	public function listSetsAction(Request $request)
 	{
-		$response = (new Response('', 200, ['Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json']))->setPublic()->setMaxAge($this->container->getParameter('cache_expiration'));	
+		$response = (new Response('', ['Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json']))->setPublic()->setMaxAge($this->container->getParameter('cache_expiration'));	
 		$list_sets = $this->getDoctrine()->getRepository('AppBundle:Set')->findAll(); $sets = array();
 		$lastModified = max(array_map(function ($set) { return $set->getDateUpdate(); }, $list_sets));
 		$response->setLastModified($lastModified); if ($response->isNotModified($request)) { return $response; }
@@ -50,8 +47,7 @@ class APIController extends Controller
 		if(!$card) { $response -> setStatusCode(404); return $response; }
 		$response->setLastModified($card->getDateUpdate()); if ($response->isNotModified($request)) { return $response; }
 		$cardData = $this->get('cards_data')->getCardInfo($card, true, "en");
-		$content = json_encode($cardData); $response->setContent($content); return $response;
-	}
+		$content = json_encode($cardData); $response->setContent($content); return $response;}
 
 	public function listAllCardsAction(Request $request)
 	{
@@ -60,8 +56,7 @@ class APIController extends Controller
 		$lastModified = max(array_map(function ($card) { return $card->getDateUpdate(); }, $list_cards));
 		$response->setLastModified($lastModified); if ($response->isNotModified($request)) { return $response; }
 		foreach($list_cards as $card) { $cards[] = $this->get('cards_data')->getCardInfo($card, true, 'en'); }
-		$content = json_encode($cards); $response->setContent($content); return $response;
-	}
+		$content = json_encode($cards); $response->setContent($content); return $response;}
 
 	public function listCardsBySetAction($set_code, Request $request)
 	{
@@ -78,8 +73,7 @@ class APIController extends Controller
 			for($rowindex = 0; $rowindex < count($rows); $rowindex++) {
 				$card = $this->get('cards_data')->getCardInfo($rows[$rowindex], true, "en"); $cards[] = $card;
 			}
-		} $content = json_encode($cards); $response->setContent($content); return $response;
-	}
+		} $content = json_encode($cards); $response->setContent($content); return $response;}
 
 	public function findCardsAction(Request $request)
 	{
@@ -120,70 +114,56 @@ class APIController extends Controller
 
 	public function getDeckAction($deck_id, Request $request)
 	{
-		$response = new Response('', 200, array('Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json'));
+		$response = new Response('', array('Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json'));
 		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($deck_id);
     	if (!$deck) { $response -> setStatusCode(404); return $response; }
 		$isOwner = $this->getUser() && $deck->getUser()->getId() === $this->getUser()->getId();
 		if (!$deck->getUser()->getIsShareDecks() && !$isOwner) { $response -> setStatusCode(403); return $response; };
 		$response->setLastModified($deck->getDateUpdate()); if ($response->isNotModified($request)) { return $response; }
-		$content = json_encode($deck); $response->setContent($content); return $response;
-	}
+		$content = json_encode($deck); $response->setContent($content); return $response;}
 
 	public function listDecksAction(Request $request)
 	{
-		$response = new Response('', 200, array('Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json'));		
+		$response = new Response('', array('Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json'));		
 		$decks = $this->getDoctrine()->getRepository('AppBundle:Deck')->findBy(['user' => $this->getUser()]);
 		$versions = array_map(function ($deck) { return $deck->getId().':'.$deck->getDateUpdate()->getTimestamp(); }, $decks);
 		$response->setEtag(md5(implode(',', $versions))); if ($response->isNotModified($request)) { return $response; }
-		$content = json_encode($decks); $response->setContent($content); return $response;
-	}
+		$content = json_encode($decks); $response->setContent($content); return $response;}
 	
 	public function saveDeckAction($id, Request $request)
 	{
-		$data = json_decode($request->getContent(), true); if (!is_array($data)) { return $this->apiError(400, 'invalid_request', 'Request body must be a JSON object.'); }
-		$request->request->replace($data);
-		$user = $this->get('fos_user.user_manager')->findUserByUsername($this->getUser());
-		$deck = $id ? $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id): (new Deck())-> setUser($user); if (!$deck) { return $this->apiError(404, 'not_found', 'Deck not found.'); }
-		if($deck->getUser()->getId() !== $user->getId()) { return $this->apiError(403, 'forbidden', 'This deck belongs to another user.'); }
+		$data = json_decode($request->getContent(), true); if (!is_array($data)) { return new JsonResponse(['error:', 'invalid_request', 'error_description: Request body must be a JSON object.'], 400); }
+		$user = $this->get('fos_user.user_manager')->findUserByUsername($this->getUser()); $request->request->replace($data);
+		$deck = $id ? $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id): (new Deck())-> setUser($user); if (!$deck) { return new Response('', 404); }
+		if($deck->getUser()->getId() !== $user->getId()) { return new Response('', 403); }
 		$affiliation = $this->getDoctrine()->getManager()->getRepository('AppBundle:Affiliation')->findOneBy(['code' => $request->get('affiliation_code') ?: ($deck->getAffiliation() ? $deck->getAffiliation()->getCode() : null)]);
 		$format = $this->getDoctrine()->getManager()->getRepository('AppBundle:Format')->findOneBy(['code' => $request->get('format_code') ?: ($deck->getFormat() ? $deck->getFormat()->getCode() : null)]);
-		$slots = (array) $request->get('slots'); $name = $request->get('name') ?: $deck->getName() ?: 'New Deck';
+		$slots = (array) $request->get('slots'); $name = $request->get('name') ?: $deck->getName() ?: 'New Deck'; $tags = $request->get('tags') ?: $deck->getTags();
 		$decklist_id = $request->get('decklist_id') ?: $deck->getParent(); $description = trim($request->get('description')) ?: $deck->getDescriptionMd(); 
-		$tags = $request->get('tags') ?: $deck->getTags();
-
-		if (!$affiliation) { return $this->apiError(400, 'invalid_request', 'affiliation_code is missing or unknown.'); }
-		if (!$format) { return $this->apiError(400, 'invalid_request', 'format_code is missing or unknown.'); }
-		if (!count($slots)) { return $this->apiError(400, 'invalid_request', 'slots must not be empty.'); }
+		if (!$affiliation) { return new JsonResponse(['error: invalid_request', 'error_description: affiliation_code is invalid.'], 400); } 
+		if (!$format) { return new JsonResponse(['error: invalid_request', 'error_description: format_code is invalid.'], 400); }
+		if (!count($slots)) { return new JsonResponse(['error: invalid_request', 'error_description: slots must not be empty.'], 400); }
 		foreach($slots as $card_code => $qty) { if(!is_array($qty) || !is_integer($qty['quantity'] ?? null) || !is_integer($qty['dice'] ?? 0))
-			{ return $this->apiError(400, 'invalid_request', "Slot $card_code: quantity must be an integer, and dice an integer when present."); }}
+			{ return new JsonResponse(['error: invalid_request', "error_description: Slot $card_code: quantity and dice (when used) must be an integer"], 400);}}
 		$known = array_map(function ($card) { return $card->getCode(); }, $this->getDoctrine()->getRepository('AppBundle:Card')->findBy(['code' => array_map('strval', array_keys($slots))]));
-		$unknown = array_diff(array_map('strval', array_keys($slots)), $known); if ($unknown) { return $this->apiError(400, 'invalid_request', 'Unknown card code: '.implode(', ', $unknown).'.'); }
-
-		$this->getDoctrine()->getManager()->persist($deck);
-		$this->get('decks')->saveDeck($this->getUser(), $deck, $decklist_id, $name, $affiliation, $format, $description, $tags, $slots, null);
-		$this->getDoctrine()->getManager()->flush(); return new JsonResponse(['id' => $deck->getId()]);
-	}
+		$unknown = array_diff(array_map('strval', array_keys($slots)), $known); if ($unknown) { return new JsonResponse(['error: invalid_request', 'error_description: unknown card code: '.implode(', ', $unknown).'.'], 400); }
+		$this->getDoctrine()->getManager()->persist($deck); $this->get('decks')->saveDeck($this->getUser(), $deck, $decklist_id, $name, $affiliation, $format, $description, $tags, $slots, null);
+		$this->getDoctrine()->getManager()->flush(); return new JsonResponse(['id' => $deck->getId()]);}
 
 	public function deleteDeckAction($id) 
 	{
-		$deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($id); if(!$deck) { return $this->apiError(404, 'not_found', 'Deck not found.'); }
-		if($deck->getUser()->getId() !== $this->getUser()->getId()) { return $this->apiError(403, 'forbidden', 'This deck belongs to another user.'); }
-		foreach($deck->getChildren() as $decklist) { $decklist->setParent(null); }
-		$this->getDoctrine()->getManager()->remove($deck); $this->getDoctrine()->getManager()->flush(); return new Response('', 200);
-	}
+		$deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($id); if(!$deck) { return new Response('', 404); }
+		if($deck->getUser()->getId() !== $this->getUser()->getId()) { return new Response('', 403); }
+		foreach($deck->getChildren() as $decklist) { $decklist->setParent(null); } $this->getDoctrine()->getManager()->remove($deck); 
+		$this->getDoctrine()->getManager()->flush(); return new Response('', 200);}
 
 	public function publishDeckAction($id)
-	{
-		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id); if (!$deck) { return $this->apiError(404, 'not_found', 'Deck not found.'); }
-		if ($this->getUser()->getId() !== $deck->getUser()->getId()) { return $this->apiError(403, 'forbidden', 'This deck belongs to another user.'); }
-		$yesterday = (new \DateTime())->modify('-24 hours'); 
+	{ $yesterday = (new \DateTime())->modify('-24 hours'); 
+		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($id); if (!$deck) { return new Response('', 404); }
+		if ($this->getUser()->getId() !== $deck->getUser()->getId()) { return new Response('', 403); } 
 		$query = $this->getDoctrine()->getManager()->createQuery("SELECT COUNT(d) FROM AppBundle:Decklist d WHERE d.dateCreation>:date AND d.user=:user");
         $query->setParameter('date', $yesterday); $query->setParameter('user', $deck->getUser()); $decklistsSinceYesterday = $query->getSingleScalarResult();
-        if($decklistsSinceYesterday >= 3 && $deck->getUser()->getDonation() <= 0) { return $this->apiError(429, 'rate_limited', 'Non-donators can publish 3 decklists per 24 hours.'); }
+        if($decklistsSinceYesterday >= 3 && $deck->getUser()->getDonation() <= 0) { return new JsonResponse(['error' => 'rate_limited', 'error_description' => 'Free users can publish a maximum of 3 decklists per 24h.'], 429);}
         try { $decklist = $this->get('decklist_factory')->createDecklistFromDeck($deck, $deck->getName(), $deck->getDescriptionMd()); }
-        catch(\Exception $e) { return $this->apiError(422, 'unprocessable', $e->getMessage()); } $this->getDoctrine()->getManager()->persist($decklist); 
-		$this->getDoctrine()->getManager()->flush(); return new JsonResponse(['id' => $decklist->getId()]);
-    }
-
-	private function apiError($status, $error, $description) { return new JsonResponse(['error' => $error, 'error_description' => $description], $status); }
-}
+        catch(\Exception $e) { return new JsonResponse(['error: unprocessable', 'error_description: ' => $e->getMessage()], 422); } $this->getDoctrine()->getManager()->persist($decklist); 
+		$this->getDoctrine()->getManager()->flush(); return new JsonResponse(['id' => $decklist->getId()]);}}
