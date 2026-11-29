@@ -291,9 +291,11 @@ paths:
                   type: string
                 affiliation_code:
                   type: string
+                  enum: [hero, villain, neutral]
                   example: hero
                 format_code:
                   type: string
+                  enum: [INF, STD, ARHS, FFGInf, TRI]
                   example: INF
                 description:
                   type: string
@@ -363,9 +365,11 @@ paths:
                   type: string
                 affiliation_code:
                   type: string
+                  enum: [hero, villain, neutral]
                   example: hero
                 format_code:
                   type: string
+                  enum: [INF, STD, ARHS, FFGInf, TRI]
                   example: INF
                 description:
                   type: string
