@@ -22,7 +22,7 @@ class APIController extends Controller
 
 	public function listSetsAction(Request $request)
 	{
-		$response = (new Response('', ['Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json']))->setPublic()->setMaxAge($this->container->getParameter('cache_expiration'));	
+		$response = (new Response('', 200, ['Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json']))->setPublic()->setMaxAge($this->container->getParameter('cache_expiration'));	
 		$list_sets = $this->getDoctrine()->getRepository('AppBundle:Set')->findAll(); $sets = array();
 		$lastModified = max(array_map(function ($set) { return $set->getDateUpdate(); }, $list_sets));
 		$response->setLastModified($lastModified); if ($response->isNotModified($request)) { return $response; }
@@ -114,7 +114,7 @@ class APIController extends Controller
 
 	public function getDeckAction($deck_id, Request $request)
 	{
-		$response = new Response('', array('Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json'));
+		$response = new Response('', 200, array('Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json'));
 		$deck = $this->getDoctrine()->getRepository('AppBundle:Deck')->find($deck_id);
     	if (!$deck) { $response -> setStatusCode(404); return $response; }
 		$isOwner = $this->getUser() && $deck->getUser()->getId() === $this->getUser()->getId();
@@ -124,7 +124,7 @@ class APIController extends Controller
 
 	public function listDecksAction(Request $request)
 	{
-		$response = new Response('', array('Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json'));		
+		$response = new Response('', 200, array('Access-Control-Allow-Origin' => '*', 'Content-Type' => 'application/json'));		
 		$decks = $this->getDoctrine()->getRepository('AppBundle:Deck')->findBy(['user' => $this->getUser()]);
 		$versions = array_map(function ($deck) { return $deck->getId().':'.$deck->getDateUpdate()->getTimestamp(); }, $decks);
 		$response->setEtag(md5(implode(',', $versions))); if ($response->isNotModified($request)) { return $response; }
