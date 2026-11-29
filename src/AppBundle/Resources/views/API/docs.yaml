@@ -246,10 +246,15 @@ paths:
       responses:
           '200':
             description: Returns deck.
-          '404':
-            description: Deck does not exist.
+          '401':
+            description: ''
+            content:
+              application/json:
+                schema: {$ref: '#/components/schemas/401'}
           '403':
             description: Deck owner has 'share unpublished decks' disabled, and you are not the owner.
+          '404':
+            description: Deck does not exist.
 
   /api/decks:
     get:
