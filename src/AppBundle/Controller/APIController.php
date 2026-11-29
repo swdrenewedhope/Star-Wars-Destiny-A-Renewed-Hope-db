@@ -163,7 +163,7 @@ class APIController extends Controller
 		if ($this->getUser()->getId() !== $deck->getUser()->getId()) { return new Response('', 403); } 
 		$query = $this->getDoctrine()->getManager()->createQuery("SELECT COUNT(d) FROM AppBundle:Decklist d WHERE d.dateCreation>:date AND d.user=:user");
         $query->setParameter('date', $yesterday); $query->setParameter('user', $deck->getUser()); $decklistsSinceYesterday = $query->getSingleScalarResult();
-        if($decklistsSinceYesterday >= 3 && $deck->getUser()->getDonation() <= 0) { return new JsonResponse(['error' => 'rate_limited', 'error_description' => 'Free users can publish a maximum of 3 decklists per 24h.'], 429);}
+        if($decklistsSinceYesterday >= 3 && $deck->getUser()->getDonation() <= 0) { return new JsonResponse(['error' => 'rate_limited', 'error_description' => 'Free users can publish a maximum of 3 decks per 24h.'], 429);}
         try { $decklist = $this->get('decklist_factory')->createDecklistFromDeck($deck, $deck->getName(), $deck->getDescriptionMd()); }
         catch(\Exception $e) { return new JsonResponse(['error' => 'unprocessable', 'error_description' => $e->getMessage()], 422); } $this->getDoctrine()->getManager()->persist($decklist); 
 		$this->getDoctrine()->getManager()->flush(); return new JsonResponse(['id' => $decklist->getId()]);}}

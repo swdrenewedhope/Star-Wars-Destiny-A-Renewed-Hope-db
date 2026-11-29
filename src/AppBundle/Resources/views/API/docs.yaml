@@ -11,12 +11,32 @@ components:
     Id:
       type: object
       properties:
-        id: {type: integer, example: 123}
-    Error:
+        id: {type: integer, example: 12}
+
+    "400":
       type: object
       properties:
-        error: {type: string, enum: [invalid_request, access_denied, forbidden, not_found, unprocessable, rate_limited]}
-        error_description: {type: string, example: format_code is missing or unknown.}
+        error: {type: string, const: invalid_request}
+        error_description: {type: string, example: 'unknown card code: 999999.' }
+
+    "401":
+      type: object
+      properties:
+        error: {type: string, const: access_denied}
+        error_description: {type: string, example: OAuth2 authentication required.}
+
+    "422":
+      type: object
+      properties:
+        error: {type: string, const: unprocessable}
+        error_description: {type: string, example: 'This deck cannot be published because it is invalid: incorrect_size.' }
+
+    "429":
+      type: object
+      properties:
+        error: {type: string, const: rate_limited}
+        error_description: {type: string, example: Free users can publish a maximum of 3 decks per 24h. }
+
   securitySchemes:
     oauth2:
       type: oauth2
@@ -240,7 +260,10 @@ paths:
         - oauth2: []
       responses:
         '401':
-          description: Missing OAuth token.
+          description: ''
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/401'}
         '200':
           description: Return users decks.
   
@@ -300,28 +323,25 @@ paths:
                 slots:
                   "01001":
                     quantity: 1
-                    dice: 0
+                    dice: 1
       responses:
         '401':
-          description: Missing OAuth token.
+          description: ''
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Error'}
+              schema: {$ref: '#/components/schemas/401'}
         '200':
-          description: Deck saved.
+          description: Deck saved. The saved deck ID is returned.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Id'}
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/400'}
         '403':
           description: The token bearer does not own the target deck id.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
-        '400':
-          description: Invalid request. error_description names the failing field or card code.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
 
   /api/deck/publish/{id}:
     put:
@@ -334,40 +354,33 @@ paths:
         - name: id
           in: path
           required: true
-          description: On 200, the published decks ID is sent back as a response.
           schema:
             type: integer
       responses:
         '200':
-          description: Deck published.
+          description: Deck published. The published deck ID is returned.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Id'}
         '401':
-          description: Missing OAuth token.
+          description: ''
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Error'}
+              schema: {$ref: '#/components/schemas/401'}
         '403':
           description: The token bearer does not own the deck to publish.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
         '404':
           description: The deck to publish does not exist.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
         '422':
-          description: The deck is not legal to publish.
+          description: ''
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Error'}
+              schema: {$ref: '#/components/schemas/422'}
         '429':
-          description: You have exceeded the daily deck publishing limit for non-donators.
+          description: ''
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Error'}
+              schema: {$ref: '#/components/schemas/429'}
 
   /api/deck/delete/{id}:
     delete:
@@ -386,17 +399,11 @@ paths:
         '200':
           description: Deck deleted.
         '401':
-          description: Missing OAuth token.
+          description: ''
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/Error'}
+              schema: {$ref: '#/components/schemas/401'}
         '403':
-          description: The token bearer does not own the target deck id.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
+          description: The token bearer does not own the deck.
         '404':
           description: The deck does not exist.
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/Error'}
