@@ -267,21 +267,13 @@ paths:
         '200':
           description: Return users decks.
   
-  /api/deck/save/{id}:
+  /api/deck/save:
     put:
       tags:
         - Deck
-      summary: Save authenticated users deck.
+      summary: Save a new deck for authenticated user.
       security:
         - oauth2: []
-      parameters:
-        - name: id
-          in: query
-          required: false
-          schema:
-            type: integer
-          description: |
-            If no ID of an existing deck is provided, a new deck will be created.
       requestBody:
         required: true
         content:
@@ -332,6 +324,74 @@ paths:
               schema: {$ref: '#/components/schemas/401'}
         '200':
           description: Deck saved. The saved deck ID is returned.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Id'}
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/400'}
+
+  /api/deck/save/{id}:
+    put:
+      tags:
+        - Deck
+      summary: Update an existing deck for authenticated user.
+      security:
+        - oauth2: []
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slots]
+              properties:
+                name:
+                  type: string
+                affiliation_code:
+                  type: string
+                  example: hero
+                format_code:
+                  type: string
+                  example: INF
+                description:
+                  type: string
+                slots:
+                  type: object 
+                  additionalProperties:
+                   type: object
+                   required: [quantity]
+                  minProperties: 1
+                  properties:
+                    quantity:
+                      type: integer
+                      minimum: 1
+                      example: 1
+                    dice:
+                      type: integer
+                      default: 0
+                      example: 1
+              example:
+                slots:
+                  "01001":
+                    quantity: 1
+                    dice: 1
+      responses:
+        '401':
+          description: ''
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/401'}
+        '200':
+          description: Deck updated. The deck ID is returned.
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Id'}
