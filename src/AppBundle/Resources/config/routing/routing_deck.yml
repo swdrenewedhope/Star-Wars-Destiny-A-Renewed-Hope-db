@@ -50,7 +50,7 @@ deck_delete_list:
     path: /delete_list
     methods: [POST]
     defaults:
-        _controller: AppBundle:Builder:deleteList
+        _controller: AppBundle:Builder:delete
 
 deck_fileimport:
     path: /fileimport
