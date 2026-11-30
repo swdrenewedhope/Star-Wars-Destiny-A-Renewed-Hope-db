@@ -13,6 +13,11 @@ framework:
 web_profiler:
     toolbar: true
     intercept_redirects: true
+    
+security:
+  firewalls:
+      api:
+        http_basic: ~
 
 monolog:
     handlers:
