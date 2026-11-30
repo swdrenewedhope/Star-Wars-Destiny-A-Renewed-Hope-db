@@ -175,10 +175,11 @@ public function listAction(Request $request)
 {
     $user = $this->getUser(); $em = $this->getDoctrine()->getManager(); $decks = $this->get('decks')->getByUser($user, false);
     if (!count($decks)) {return $this->render('AppBundle:Builder:no-decks.html.twig', ['nbmax' => $user->getMaxNbDecks()]);}
-    foreach ($decks as &$deck) {
+    foreach ($decks as $key => &$deck) {
 		if (!empty($deck['tags'])) $tags[] = $deck['tags'];
         $deckEntity = $em->getRepository('AppBundle:Deck')->find($deck['id']);
-        $characters = [];
+        $characters = []; if(count($deckEntity->getSlots()) < 1 && $deckEntity->getChanges()->isEmpty() && $deckEntity->getDateCreation() < new \DateTime('-5 minutes')) 
+	{ $this->get('decks')->revertDeck($deckEntity); unset($decks[$key]); continue; }
         foreach ($deckEntity->getSlots()->getCharacterRow() as $character) {
             $info = $this->get('cards_data')->getCardInfo($character->getCard(), false);
             $info['qty'] = $character->getQuantity();
@@ -190,10 +191,10 @@ public function listAction(Request $request)
             $info['qty'] = $plot->getQuantity(); $info['dice'] = $plot->getDice();
 			$plots[] = $info; }
 		$deck['characters'] = $characters; $deck['plots'] = $plots;
-    } unset($deck);
+		} unset($deck);
 
     return $this->render('AppBundle:Builder:decks.html.twig', [
-        'decks' => $decks,'tags' => $tags,
+        'decks' => $decks,'tags' => $tags ?? [],
         'nbmax' => $user->getMaxNbDecks(),
         'nbdecks' => count($decks),
         'cannotcreate' => $user->getMaxNbDecks() <= count($decks),
@@ -212,13 +213,13 @@ public function listAction(Request $request)
 
     public function autosaveAction(Request $request)
     {
-        $user = $this->getUser(); $deck_id = $request->get('deck_id'); $diff = (array) json_decode($request->get('diff'));
-        $deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($deck_id);
-        if ($user->getId() != $deck->getUser()->getId()) { return new Response('', 403); }
+		$deck = $this->getDoctrine()->getManager()->getRepository('AppBundle:Deck')->find($request->get('deck_id'));
+        if(!$deck) { $this->get('session')->getFlashBag()->set('error', 'This deck no longer exists.'); return new Response('', 404); }
+		$diff = (array) json_decode($request->get('diff')); if ($this->getUser()->getId() != $deck->getUser()->getId()) { return new Response('', 403); }
         if(count((array)$diff[0]) || count((array)$diff[1])) {
             $change = new Deckchange();$change->setDeck($deck);
             $change->setVariation(json_encode($diff));
             $change->setIsSaved(FALSE);
             $this->getDoctrine()->getManager()->persist($change);
             $this->getDoctrine()->getManager()->flush();
-        } return new Response($change->getDatecreation()->format('c'));}}
+			return new Response($change->getDatecreation()->format('c'));}}}
