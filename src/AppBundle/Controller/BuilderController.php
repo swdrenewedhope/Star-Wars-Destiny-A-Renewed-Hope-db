@@ -178,7 +178,7 @@ public function listAction(Request $request)
     foreach ($decks as $key => &$deck) {
 		if (!empty($deck['tags'])) $tags[] = $deck['tags'];
         $deckEntity = $em->getRepository('AppBundle:Deck')->find($deck['id']);
-        $characters = []; if(count($deckEntity->getSlots()) < 1 && $deckEntity->getChanges()->isEmpty() && $deckEntity->getDateCreation() < new \DateTime('-30 minutes')) 
+        $characters = []; if(count($deckEntity->getSlots()) < 1 && $deckEntity->getChanges()->isEmpty() && $deckEntity->getDateCreation() < new \DateTime('-5 minutes')) 
 	{ $this->get('decks')->revertDeck($deckEntity); unset($decks[$key]); continue; }
         foreach ($deckEntity->getSlots()->getCharacterRow() as $character) {
             $info = $this->get('cards_data')->getCardInfo($character->getCard(), false);
