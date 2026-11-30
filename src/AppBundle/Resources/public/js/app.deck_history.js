@@ -45,6 +45,7 @@ deck_history.autosave = function autosave() {
 			deck_history.add_snapshot({datecreation: data, variation: diff, content: current_deck, is_saved: false});
 		},
 		error: function(jqXHR, textStatus, errorThrown) {
+			if(jqXHR.status == 404) { window.location = Routing.generate('decks_list'); return; } 
 			console.log('['+moment().format('YYYY-MM-DD HH:mm:ss')+'] Error on '+this.url, textStatus, errorThrown);
 			changed_since_last_autosave = true;
 		},
