@@ -89,6 +89,25 @@ class UserController extends Controller
     	return $this->redirect($this->generateUrl('user_profile_edit'));
     }
 
+    public function deleteAccountAction(Request $request)
+    {
+        $user = $this->getUser();
+
+        if (!$this->get('security.password_encoder')->isPasswordValid($user, (string) $request->get('password'))) {
+            $this->get('session')
+                ->getFlashBag()
+                ->set('error', $this->get("translator")->trans("profile.edit.delete.errors.password"));
+
+            return $this->redirect($this->generateUrl('user_profile_edit'));
+        }
+
+        $this->get('accounts')->delete($user);
+        $this->get('security.token_storage')->setToken(null);
+        $request->getSession()->invalidate();
+
+        return $this->redirect($this->generateUrl('index'));
+    }
+
     public function infoAction(Request $request)
     {
         $jsonp = $request->query->get('jsonp');

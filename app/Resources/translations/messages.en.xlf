@@ -1260,6 +1260,30 @@
         <source>pag.cardscount</source>
         <target>{0} There is no cards | {1} One card | ]1,Inf] %count% cards</target>
       </trans-unit>
+      <trans-unit id="profile.edit.delete.title">
+        <source>profile.edit.delete.title</source>
+        <target>Delete account</target>
+      </trans-unit>
+      <trans-unit id="profile.edit.delete.warning">
+        <source>profile.edit.delete.warning</source>
+        <target>Choosing to delete your account will delete all decks, collection, authorized apps, and remove your username and email. Comments and published decks will be anonymized. This cannot be undone.</target>
+      </trans-unit>
+      <trans-unit id="profile.edit.delete.password">
+        <source>profile.edit.delete.password</source>
+        <target>Please enter your password to confirm</target>
+      </trans-unit>
+      <trans-unit id="profile.edit.delete.button">
+        <source>profile.edit.delete.button</source>
+        <target>Delete my account</target>
+      </trans-unit>
+      <trans-unit id="profile.edit.delete.confirm">
+        <source>profile.edit.delete.confirm</source>
+        <target>Are you sure you would like to delete your account?</target>
+      </trans-unit>
+      <trans-unit id="profile.edit.delete.errors.password">
+        <source>profile.edit.delete.errors.password</source>
+        <target>Incorrect password. No action was taken.</target>
+      </trans-unit>
       <trans-unit id="loco:5862bc1e52e1a1da578b469d">
         <source>profile.edit.about</source>
         <target>About</target>
