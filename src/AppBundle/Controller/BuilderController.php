@@ -43,7 +43,8 @@ class BuilderController extends Controller
             if ($set) { $card = $em->getRepository('AppBundle:Card')->findOneBy(['set' => $set,
                      'position' => $cardNum]);
                 if ($card) { $content[$card->getCode()]['quantity'] += $quantity;
-					if ($content[$card->getCode()]['quantity'] > $card->getDeckLimit()) { $content[$card->getCode()]['quantity'] = $card->getDeckLimit() + 1; }
+					$limit = max($card->getDeckLimit() + 1, count(explode('/', (string) $card->getPoints())));
+					if ($content[$card->getCode()]['quantity'] > $limit) { $content[$card->getCode()]['quantity'] = $limit; }
 					if ($card->getHasDie()) { $content[$card->getCode()]['dice'] = $content[$card->getCode()]['quantity']; }}}}}
     $properties = [
         'name'             => $name,
