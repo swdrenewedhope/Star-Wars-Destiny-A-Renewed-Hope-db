@@ -24,6 +24,12 @@ user_profile_save:
     defaults:
         _controller: AppBundle:User:saveProfile
 
+user_delete_account:
+    path: /delete_account
+    methods: [POST]
+    defaults:
+        _controller: AppBundle:User:deleteAccount
+
 decklist_like:
     path: /like
     methods: [POST]

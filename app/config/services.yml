@@ -38,6 +38,9 @@ services:
   reviews:
         class: AppBundle\Services\Reviews
         arguments: ["@doctrine.orm.entity_manager"]
+  accounts:
+        class: AppBundle\Services\Accounts
+        arguments: ["@doctrine.orm.entity_manager", "@fos_user.user_manager"]
   texts:
         class: AppBundle\Services\Texts
         arguments: ["%kernel.root_dir%"]
