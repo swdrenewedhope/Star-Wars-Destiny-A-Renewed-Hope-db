@@ -37,6 +37,9 @@ class Accounts
             foreach (['decklist', 'comment', 'review', 'reviewcomment'] as $table) {
                 $connection->executeUpdate("UPDATE $table SET user_id = :graveyard WHERE user_id = :user", $params);
             }
+            $connection->executeUpdate('UPDATE decklist d JOIN vote v ON v.decklist_id = d.id SET d.nb_votes = GREATEST(d.nb_votes - 1, 0) WHERE v.user_id = :user', $params);
+            $connection->executeUpdate('UPDATE decklist d JOIN favorite f ON f.decklist_id = d.id SET d.nb_favorites = GREATEST(d.nb_favorites - 1, 0) WHERE f.user_id = :user', $params);
+            $connection->executeUpdate('UPDATE review r JOIN reviewvote rv ON rv.review_id = r.id SET r.nb_votes = GREATEST(r.nb_votes - 1, 0) WHERE rv.user_id = :user', $params);
             foreach (['vote', 'favorite', 'reviewvote', 'oauth2_access_token', 'oauth2_refresh_token', 'oauth2_auth_code'] as $table) {
                 $connection->executeUpdate("DELETE FROM $table WHERE user_id = :user", $params);
             }
