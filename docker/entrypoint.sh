@@ -11,17 +11,17 @@ php app/console doctrine:database:create --if-not-exists --env=${SYMFONY_ENV}
 php app/console doctrine:schema:update --force --env=${SYMFONY_ENV}
 php -d memory_limit=-1 app/console app:import:std /var/www/html/dbJSON --env=${SYMFONY_ENV}
 mysql -h"${DB_HOST}" -P"${DB_PORT}" -u"${DB_USER}" -p"${DB_PASSWORD}" -D"${DB_NAME}" -e "UPDATE user SET notif_locale = 'en' WHERE notif_locale IS NULL OR notif_locale = '';"
+php app/console fos:user:create dev dev@localhost dev -n || true
 
 if [ "${SYMFONY_ENV}" = "dev" ]; then
+	php app/console fos:user:promote --super dev -n || true; php app/console fos:user:activate dev -n || true
 	rm -f app/logs/dev.log && chmod 777 -R /var/www/html;
-    php app/console fos:user:create dev dev@localhost dev -n || true
-    php app/console fos:user:activate dev -n || true
-    php app/console fos:user:promote --super dev -n || true
 	composer install --no-interaction
 	cp -f web/app.php web/app_dev.php && php app/console server:run 0.0.0.0:80 & tail -F app/logs/dev.log
 fi
 
 if [ "${SYMFONY_ENV}" = "prod" ]; then 
+	php app/console fos:user:demote dev --super -n || true; php app/console fos:user:deactivate dev -n || true
 	composer install --no-interaction --optimize-autoloader; php -d memory_limit=-1 app/console cache:warmup --env=prod
 	cat > /usr/local/etc/php/conf.d/settings.ini <<'EOF'
 	display_errors = Off
