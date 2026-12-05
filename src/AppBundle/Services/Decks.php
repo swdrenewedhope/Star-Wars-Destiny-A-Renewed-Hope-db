@@ -69,7 +69,7 @@ class Decks
 			if($card->getType()->getCode() === 'plot') { $content[$card_code]['quantity'] = min($content[$card_code]['quantity'], $eliteness); }
 			if($card->getIsUnique() && $card->getType()->getCode() === 'character') { $content[$card_code]['quantity'] = 1; $content[$card_code]['dice'] = min($content[$card_code]['dice'], $eliteness); }
 			elseif($card->getHasDie()) { $content[$card_code]['dice'] = min($content[$card_code]['dice'], $limit * $eliteness); }
-			elseif(!$card->getHasDie()) { $content[$card_code]['dice'] = 0; }
+			else $content[$card_code]['dice'] = 0;
 		}
 		$deck->setLastSet($latestSet);
 		if(empty($tags)) { $tags = [$affiliation->getCode()]; }
