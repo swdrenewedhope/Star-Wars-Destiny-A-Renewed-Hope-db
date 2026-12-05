@@ -34,7 +34,7 @@ class Decks
 
 	public function saveDeck($user, $deck, $decklist_id, $name, $affiliation, $format, $description, $tags, $content, $source_deck)
 	{
-		$deck_content = [ ];
+		$deck_content = [];
 
 		if ($decklist_id) {
 			$decklist = $this->doctrine->getRepository('AppBundle:Decklist')->find($decklist_id);
@@ -63,11 +63,18 @@ class Decks
 				$latestSet = $set;
 			}
 			$cards[$card_code] = $card;
-			if($card->getIsUnique() && $card->getHasDie() && $card->getType()->getCode() === 'character' && ($qtys['quantity'] ?? 0) > 0) {
-				$maxDice = count(explode('/', $card->getPoints()));
-				$content[$card_code]['dice'] = min(max($qtys['dice'] ?? 0, $qtys['quantity']), $maxDice);
-				$content[$card_code]['quantity'] = 1;
-			}
+
+			$eliteness = count(explode('/', (string) $card->getPoints())); $limit = max($card->getDeckLimit() + 1, $eliteness );
+			if($content[$card->getCode()]['quantity'] > $limit) { $content[$card->getCode()]['quantity'] = $limit; }
+
+			if($card->getIsUnique() && $card->getType()->getCode() === 'character') 
+				{ $content[$card_code]['quantity'] = 1; if ($content[$card_code]['dice'] > $eliteness) { $content[$card_code]['dice'] = $eliteness; }}
+
+			elseif($card->getHasDie() && $content[$card_code]['dice'] > $limit * $eliteness) 
+				{ $content[$card_code]['dice'] = $limit * $eliteness; }
+
+			else 
+				{ $content[$card_code]['dice'] = 0; }
 		}
 		$deck->setLastSet($latestSet);
 		if(empty($tags)) { $tags = [$affiliation->getCode()]; }
