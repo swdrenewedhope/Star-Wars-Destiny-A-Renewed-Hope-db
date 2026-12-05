@@ -2,7 +2,6 @@
 	ui.setup_event_handlers = function setup_event_handlers() {
 		$('#decklist-delete').on('click', ui.delete_form);
 		$('.social .social-icon-like').on('click', ui.send_like);
-		$('#btn-group-decklist button[id],a[id]').on('click', ui.do_action_decklist);
 		$('#btn-compare').on('click', ui.compare_form);
 		$('#btn-compare-submit').on('click', ui.compare_submit);
 	}
@@ -22,12 +21,6 @@
 	}
 
 	ui.delete_form = function delete_form() { $('#deleteModal').modal('show'); }
-
-	ui.do_action_decklist = function do_action_decklist(event) {
-		var action_id = $(this).attr('id');
-		if (!action_id) { return; }
-		location.href = Routing.generate('decklist_export_text', {decklist_id:app.deck.get_id()});
-	}
 
 	ui.send_like = function send_like(event) {
 		event.preventDefault();

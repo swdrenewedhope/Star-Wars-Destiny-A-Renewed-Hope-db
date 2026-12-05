@@ -48,6 +48,7 @@ class BuilderController extends Controller
         'format_code'      => $format_code ?? 'INF',
         'content'          => json_encode($content),
         'description'      => $description,
+        'file_import'      => 1,
     ]; return $this->forward('AppBundle:Builder:save', $properties);}
 
     public function textexportAction ($deck_id)
@@ -101,6 +102,7 @@ class BuilderController extends Controller
         $name = $request->get('name'); $decklist_id = $request->get('decklist_id');
         $description = trim($request->get('description')); $tags = $request->get('tags');
         $this->get('decks')->saveDeck($this->getUser(), $deck, $decklist_id, $name, $affiliation_code, $format_code, $description, $tags, (array) json_decode($request->get('content'), true), $source_deck ? $source_deck : null);
+        if ($request->attributes->getBoolean('file_import')) { $this->get('session')->getFlashBag()->add('notice', 'Deck imported!'); }
         $em->flush(); return $this->redirect($this->generateUrl('decks_list'));}
 
     public function deleteAction (Request $request)

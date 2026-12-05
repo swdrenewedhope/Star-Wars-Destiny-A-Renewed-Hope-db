@@ -73,6 +73,17 @@
   <button type="submit" class="btn btn-primary">{{'forms.save' | trans}}</button>
 </form>
 
+<hr>
+<h3>{{'profile.edit.delete.title' | trans}}</h3>
+<p>{{'profile.edit.delete.warning' | trans}}</p>
+<form role="form" action="{{ path('user_delete_account') }}" method="POST" onsubmit="return confirm('{{'profile.edit.delete.confirm' | trans | e('js')}}');">
+  <div class="form-group">
+    <label for="delete-account-password">{{'profile.edit.delete.password' | trans}}</label>
+    <input type="password" class="form-control" id="delete-account-password" name="password" autocomplete="current-password" required>
+  </div>
+  <button type="submit" class="btn btn-danger pull-right">{{'profile.edit.delete.button' | trans}}</button>
+</form>
+
 </div>
 </div>
 </div>
