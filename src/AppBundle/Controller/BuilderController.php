@@ -40,12 +40,8 @@ class BuilderController extends Controller
              $quantity = ($m[1] === '') ? 1 : (int) $m[1]; $identifier = trim($m[3]);
              list($setName, $cardNum) = explode(' #', $identifier); $cardNum = (int) $cardNum;
              $set = $em->getRepository('AppBundle:Set')->findOneBy(['name' => $setName]);
-            if ($set) { $card = $em->getRepository('AppBundle:Card')->findOneBy(['set' => $set,
-                     'position' => $cardNum]);
-                if ($card) { $content[$card->getCode()]['quantity'] += $quantity;
-					$limit = max($card->getDeckLimit() + 1, count(explode('/', (string) $card->getPoints())));
-					if ($content[$card->getCode()]['quantity'] > $limit) { $content[$card->getCode()]['quantity'] = $limit; }
-					if ($card->getHasDie()) { $content[$card->getCode()]['dice'] = $content[$card->getCode()]['quantity']; }}}}}
+            if ($set) { $card = $em->getRepository('AppBundle:Card')->findOneBy(['set' => $set, 'position' => $cardNum]);
+                if ($card) { $content[$card->getCode()]['quantity'] += $quantity; $content[$card->getCode()]['dice'] += $quantity; }}}}
     $properties = [
         'name'             => $name,
         'affiliation_code' => $affiliation_code,
