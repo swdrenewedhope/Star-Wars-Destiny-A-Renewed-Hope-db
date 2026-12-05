@@ -73,7 +73,7 @@ class Decks
 			elseif($card->getHasDie() && $content[$card_code]['dice'] > $limit * $eliteness) 
 				{ $content[$card_code]['dice'] = $limit * $eliteness; }
 
-			else 
+			elseif(!$card->getHasDie())
 				{ $content[$card_code]['dice'] = 0; }
 		}
 		$deck->setLastSet($latestSet);
