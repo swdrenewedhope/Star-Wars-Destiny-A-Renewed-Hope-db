@@ -42,7 +42,7 @@
 				<div class="pull-right">
 					<span class="hidden-xs">{{ 'decklist.view.published' | trans }}: </span>
 					<time datetime="{{ decklist.dateCreation|date('c') }}">{{ decklist.dateCreation|date('M d, Y') }}</time>
-					{{ macros.decklist_social_icons(decklist) }}
+					{{ macros.decklist_social_icons(decklist, true) }}
 				</div>
 				{% if duplicate %}
 					{% set duplink %}
