@@ -66,15 +66,10 @@ class Decks
 
 			$eliteness = count(explode('/', (string) $card->getPoints())); $limit = max($card->getDeckLimit() + 1, $eliteness );
 			if($content[$card->getCode()]['quantity'] > $limit) { $content[$card->getCode()]['quantity'] = $limit; }
-
 			if($card->getIsUnique() && $card->getType()->getCode() === 'character') 
-				{ $content[$card_code]['quantity'] = 1; if ($content[$card_code]['dice'] > $eliteness) { $content[$card_code]['dice'] = $eliteness; }}
-
-			elseif($card->getHasDie() && $content[$card_code]['dice'] > $limit * $eliteness) 
-				{ $content[$card_code]['dice'] = $limit * $eliteness; }
-
-			elseif(!$card->getHasDie())
-				{ $content[$card_code]['dice'] = 0; }
+			 { $content[$card_code]['quantity'] = 1; if ($content[$card_code]['dice'] > $eliteness) { $content[$card_code]['dice'] = $eliteness; }}
+			elseif($card->getHasDie() && $content[$card_code]['dice'] > $limit * $eliteness) { $content[$card_code]['dice'] = $limit * $eliteness; }
+			elseif(!$card->getHasDie()) { $content[$card_code]['dice'] = 0; }
 		}
 		$deck->setLastSet($latestSet);
 		if(empty($tags)) { $tags = [$affiliation->getCode()]; }
