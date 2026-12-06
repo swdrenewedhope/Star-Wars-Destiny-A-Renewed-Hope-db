@@ -47,7 +47,7 @@ RUN docker-php-ext-install \
     mbstring \
     xml
 
-COPY --from=composer:1 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 COPY docker/entrypoint.sh /entrypoint.sh
 WORKDIR /var/www/html/
 RUN chmod +x /entrypoint.sh
