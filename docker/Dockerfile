@@ -25,6 +25,7 @@ RUN apt-get -o Acquire::Check-Valid-Until=false update && apt-get install -y \
     default-mysql-client \
     nodejs \
     npm \
+	unzip \
     && apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL "https://github.com/php/php-src/commit/712e60f9edfd03f0960fc4fc3c2c375f42b90aa2.diff" -o /tmp/CVE-109618-109619.patch
