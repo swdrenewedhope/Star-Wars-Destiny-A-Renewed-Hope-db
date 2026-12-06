@@ -9,19 +9,13 @@
             "SymfonyStandard\\": "app/"
         }
     },
-	"repositories": [
-	    {
-            "type": "vcs",
-            "url": "https://github.com/swdrenew/TranslationBundle"
-        }
-	],
     "require": {
         "php": ">=5.3.3",
         "symfony/symfony": "^2.7",
         "symfony/assetic-bundle": "~2.3",
         "symfony/swiftmailer-bundle": "~2.3",
         "symfony/monolog-bundle": "~2.4",
-        "sensio/distribution-bundle": "~3.0,>=3.0.12",
+        "sensio/distribution-bundle": "^5.0",
         "sensio/framework-extra-bundle": "~3.0,>=3.0.2",
         "incenteev/composer-parameter-handler": "~2.0",
         "friendsofsymfony/user-bundle": "2.0.*@dev",
@@ -47,21 +41,20 @@
         "doctrine/doctrine-migrations-bundle": "^1.2",
 		"guzzlehttp/guzzle": "^7.0"
     },
-    "require-dev": {
-        "sensio/generator-bundle": "~2.3"
-    },
     "scripts": {
         "post-install-cmd": [
             "Incenteev\\ParameterHandler\\ScriptHandler::buildParameters",
-            "Sensio\\Bundle\\DistributionBundle\\Composer\\ScriptHandler::clearCache",
-            "Sensio\\Bundle\\DistributionBundle\\Composer\\ScriptHandler::installAssets",
+			"php app/console assets:install web --symlink --relative",
             "php -d memory_limit=-1 app/console bazinga:js-translation:dump",
             "php -d memory_limit=-1 app/console assetic:dump"
         ]
     },
     "config": {
         "bin-dir": "bin",
-		"platform": { "php": "7.4"}
+		"platform": { "php": "7.4"},
+        "allow-plugins": {
+            "ocramius/package-versions": true
+        }
     },
     "extra": {
         "symfony-app-dir": "app",
