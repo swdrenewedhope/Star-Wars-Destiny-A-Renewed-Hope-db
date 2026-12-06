@@ -15,7 +15,7 @@ php app/console fos:user:create dev dev@localhost dev -n || true
 
 if [ "${SYMFONY_ENV}" = "dev" ]; then
 	php app/console fos:user:promote --super dev -n || true; php app/console fos:user:activate dev -n || true
-	rm -f app/logs/dev.log && chmod 777 -R /var/www/html;
+	rm -f app/logs/dev.log && chown -R "${HOST_UID:-1000}:${HOST_GID:-1000}" /var/www/html
 	composer install --no-interaction
 	cp -f web/app.php web/app_dev.php && php app/console server:run 0.0.0.0:80 & tail -F app/logs/dev.log
 fi
@@ -23,6 +23,7 @@ fi
 if [ "${SYMFONY_ENV}" = "prod" ]; then 
 	php app/console fos:user:demote dev --super -n || true; php app/console fos:user:deactivate dev -n || true
 	composer install --no-interaction --optimize-autoloader; php -d memory_limit=-1 app/console cache:warmup --env=prod
+	chown -R root:root /var/www/html
 	cat > /usr/local/etc/php/conf.d/settings.ini <<'EOF'
 	display_errors = Off
 	log_errors = On
@@ -39,4 +40,4 @@ EOF
 	pm = static
 	pm.max_children = ${FPM_MAX_CHILDREN}
 EOF
-fi; chown -R www-data:www-data app/cache app/logs; exec "$@"
+fi; exec "$@"
