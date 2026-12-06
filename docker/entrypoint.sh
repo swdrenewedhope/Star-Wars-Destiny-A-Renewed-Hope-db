@@ -23,7 +23,7 @@ fi
 if [ "${SYMFONY_ENV}" = "prod" ]; then 
 	php app/console fos:user:demote dev --super -n || true; php app/console fos:user:deactivate dev -n || true
 	composer install --no-interaction --optimize-autoloader; php -d memory_limit=-1 app/console cache:warmup --env=prod
-	chown -R root:root /var/www/html; chown -R www-data:www-data app/cache app/logs;
+	chown -R root:root /var/www/html
 	cat > /usr/local/etc/php/conf.d/settings.ini <<'EOF'
 	display_errors = Off
 	log_errors = On
