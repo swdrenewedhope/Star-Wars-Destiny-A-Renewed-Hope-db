@@ -9,13 +9,16 @@ services:
     environment:
 
   # GENERAL
-
       SYMFONY_ENV: "dev" # dev(elopment) / prod(uction)
       NODE_BIN: "/usr/local/bin/node"
       HANDLEBARS_BIN: "/var/www/html/node_modules/handlebars/bin/handlebars"
 
-  # DATABASE
+  # DEV
+    # If you are not running SYMFONY_ENV dev, none of this matters.
+      HOST_UID: "${HOST_UID:-1000}"
+      HOST_GID: "${HOST_GID:-1000}"
 
+  # DATABASE
       DB_HOST: "db"
       DB_PORT: "3306"
       DB_NAME: "swdestiny_db"
@@ -23,25 +26,21 @@ services:
       DB_PASSWORD: "insecure"
 
   # MAILER
-
       MAILER_HOST: "localhost"
       MAILER_USER: "dev"
       EMAIL_SENDER_ADDRESS: "noreply@localhost"
       EMAIL_SENDER_NAME: "swdestinydb"
 
-    # SECURITY
-
+  # SECURITY
       SECRET: "insecure" # Secret for cryptographic functions.
 
   # Advertising & Analytics
-
       GOOGLE_ANALYTICS_TRACKING_CODE: ~
 
   # fpm Tuning
       FPM_MAX_CHILDREN: 20
 
   # MISC
-
       WEBSITE_URL: "localhost"
       WEBSITE_NAME: "swdestinydb"
       GAME_NAME: "swdestinydb"
