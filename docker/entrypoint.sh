@@ -15,7 +15,7 @@ php app/console fos:user:create dev dev@localhost dev -n || true
 
 if [ "${SYMFONY_ENV}" = "dev" ]; then
 	php app/console fos:user:promote --super dev -n || true; php app/console fos:user:activate dev -n || true
-	rm -f app/logs/dev.log && chown -R "${HOST_UID:-1000}:${HOST_GID:-1000}"
+	rm -f app/logs/dev.log && chown -R "${HOST_UID:-1000}:${HOST_GID:-1000}" /var/www/html
 	composer install --no-interaction
 	cp -f web/app.php web/app_dev.php && php app/console server:run 0.0.0.0:80 & tail -F app/logs/dev.log
 fi
