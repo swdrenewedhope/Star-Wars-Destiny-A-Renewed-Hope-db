@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-set -euo pipefail
-
-npm ci --no-fund --no-audit
+set -euo pipefail; npm ci --no-fund --no-audit
 composer install --no-interaction --no-scripts # patch php7.3-4 doctrine regressions (https://github.com/doctrine/orm/issues/7402)
 sed -i '2636s/continue;/break;/' /var/www/html/vendor/doctrine/orm/lib/Doctrine/ORM/UnitOfWork.php
 sed -i '2665s/continue;/break;/' /var/www/html/vendor/doctrine/orm/lib/Doctrine/ORM/UnitOfWork.php
+composer install --no-interaction $(["$SYMFONY_ENV" = "prod"] && echo "--optimize-autoloader")
 
 until mysqladmin ping -h"${DB_HOST}" -P"${DB_PORT}" --silent; do echo "Waiting for MySQL container.."; sleep 0.5; done
 php app/console doctrine:database:create --if-not-exists --env=${SYMFONY_ENV}
@@ -15,14 +14,14 @@ php app/console fos:user:create dev dev@localhost dev -n || true
 
 if [ "${SYMFONY_ENV}" = "dev" ]; then
 	php app/console fos:user:promote --super dev -n || true; php app/console fos:user:activate dev -n || true
-	rm -f app/logs/dev.log && chown -R "${HOST_UID:-1000}:${HOST_GID:-1000}" /var/www/html; composer install --no-interaction 
-	php app/console cache:clear; cp -f web/app.php web/app_dev.php && php app/console server:run 0.0.0.0:80 & tail -F app/logs/dev.log
+	rm -f app/logs/dev.log; chown -R "${HOST_UID:-1000}:${HOST_GID:-1000}" /var/www/html
+	php app/console cache:clear; cp -f web/app.php web/app_dev.php; php app/console server:run 0.0.0.0:80 & tail -F app/logs/dev.log
 fi
 
 if [ "${SYMFONY_ENV}" = "prod" ]; then 
 	php app/console fos:user:demote dev --super -n || true; php app/console fos:user:deactivate dev -n || true
 	php app/console cache:clear --env=prod; php -d memory_limit=-1 app/console cache:warmup --env=prod
-	composer install --no-interaction --optimize-autoloader; chown -R root:root /var/www/html; chown -R www-data:www-data app/cache app/logs
+	chown -R root:root /var/www/html; chown -R www-data:www-data app/cache app/logs
 	cat > /usr/local/etc/php/conf.d/settings.ini <<EOF
 	display_errors = Off
 	log_errors = On
